@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Job Hunter</title>
+    <style>
+      body {
+        width: 360px;
+        margin: 0;
+        padding: 14px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #0f172a;
+        color: #f8fafc;
+      }
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 15px;
+      }
+      .badge {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      p.sub {
+        margin: 2px 0 10px;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: #cbd5e1;
+        margin-bottom: 4px;
+      }
+      input,
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #020617;
+        color: #f8fafc;
+        font-size: 12px;
+        font-family: inherit;
+        margin-bottom: 9px;
+      }
+      textarea {
+        resize: vertical;
+        min-height: 76px;
+        line-height: 1.4;
+      }
+      input:focus,
+      textarea:focus {
+        outline: none;
+        border-color: #6366f1;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 10px;
+        color: #94a3b8;
+        margin-bottom: 4px;
+      }
+      .warning {
+        display: none;
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        background: rgba(245, 158, 11, 0.12);
+        color: #fde68a;
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 11px;
+        margin-bottom: 10px;
+      }
+      button {
+        width: 100%;
+        border: 0;
+        border-radius: 9px;
+        padding: 9px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #4f46e5;
+        color: #fff;
+      }
+      button:hover {
+        background: #6366f1;
+      }
+      #status {
+        margin-top: 8px;
+        font-size: 11px;
+        color: #34d399;
+        min-height: 15px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>AI Job Hunter</h1>
+      <span class="badge">$0 Local</span>
+    </div>
+    <p class="sub">Inspect or tweak grabbed job fields, then send directly to AI Job Hunter.</p>
+
+    <div id="warningBox" class="warning"></div>
+
+    <label for="appUrl">AI Job Hunter Web App URL</label>
+    <input id="appUrl" type="url" placeholder="http://localhost:5173" />
+
+    <div class="row">
+      <div>
+        <label for="jobTitle">Role Title</label>
+        <input id="jobTitle" type="text" placeholder="Software Engineer" />
+      </div>
+      <div>
+        <label for="jobCompany">Company</label>
+        <input id="jobCompany" type="text" placeholder="Company name" />
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <span>Job Description</span>
+      <span id="jdStats">0 words</span>
+    </div>
+    <textarea
+      id="jobDesc"
+      placeholder="Auto-captured job description appears here (or paste manually)..."
+    ></textarea>
+
+    <button id="sendBtn" type="button">Grab Job &amp; Tailor Resume</button>
+    <div id="status"></div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
