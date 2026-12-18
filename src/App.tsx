@@ -15,12 +15,13 @@ import {
   Wand2,
   XCircle,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AiSettingsModal } from './components/AiSettingsModal'
 import { ApplicationTracker } from './components/ApplicationTracker'
 import { ResumePreview } from './components/ResumePreview'
 import { generateAiTailoredOutput } from './lib/aiService'
 import { generateLocalTailoredOutput, runAtsAudit } from './lib/atsEngine'
+import { loadCloudState, saveCloudState } from './lib/firebaseSync'
 import { extractTextFromFile, parseResumeTextToProfile } from './lib/pdfParser'
 import {
   EMPTY_PROFILE,
@@ -103,6 +104,28 @@ export default function App() {
   const [errorBanner, setErrorBanner] = useState<string>('')
   const [isAiLoading, setIsAiLoading] = useState(false)
   const [savedNotice, setSavedNotice] = useState(false)
+  const [cloudSynced, setCloudSynced] = useState(false)
+  const cloudReadyRef = useRef(false)
+
+  useEffect(() => {
+    let active = true
+    loadCloudState().then((remote) => {
+      if (!active) return
+      if (remote) {
+        setCloudSynced(true)
+        if (remote.applications && remote.applications.length > 0 && loadApplications().length === 0) {
+          setApplications(remote.applications)
+        }
+        if (remote.profile && remote.profile.fullName && !localStorage.getItem('ai_job_hunter.profile.v1')) {
+          setProfile(remote.profile)
+        }
+      }
+      cloudReadyRef.current = true
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     saveProfile(profile)
@@ -111,6 +134,16 @@ export default function App() {
   useEffect(() => {
     saveApplications(applications)
   }, [applications])
+
+  useEffect(() => {
+    if (!cloudReadyRef.current) return
+    const timer = window.setTimeout(() => {
+      saveCloudState({ profile, applications }).then((ok) => {
+        if (ok) setCloudSynced(true)
+      })
+    }, 800)
+    return () => window.clearTimeout(timer)
+  }, [profile, applications])
 
   useEffect(() => {
     saveAiConfig(aiConfig)
@@ -271,7 +304,7 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold tracking-tight text-white">AI Job Hunter</h1>
                 <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
-                  $0 Local-First
+                  {cloudSynced ? 'Firebase Synced' : '$0 Local-First'}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
