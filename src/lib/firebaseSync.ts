@@ -10,6 +10,19 @@ const firebaseConfig = {
   storageBucket: 'arvind-web-tools-2026.firebasestorage.app',
   messagingSenderId: '402150801135',
   appId: '1:402150801135:web:5e368189c889954815e51a',
+  measurementId: 'G-CXVSSPM4N5',
+}
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void
+  }
+}
+
+export function trackAnalyticsEvent(name: string, params: Record<string, unknown> = {}): void {
+  if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+    window.gtag('event', name, params)
+  }
 }
 
 export interface CloudJobHunterState {

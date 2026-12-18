@@ -21,7 +21,7 @@ import { ApplicationTracker } from './components/ApplicationTracker'
 import { ResumePreview } from './components/ResumePreview'
 import { generateAiTailoredOutput } from './lib/aiService'
 import { generateLocalTailoredOutput, runAtsAudit } from './lib/atsEngine'
-import { loadCloudState, saveCloudState } from './lib/firebaseSync'
+import { loadCloudState, saveCloudState, trackAnalyticsEvent } from './lib/firebaseSync'
 import { extractTextFromFile, parseResumeTextToProfile } from './lib/pdfParser'
 import {
   EMPTY_PROFILE,
@@ -193,6 +193,7 @@ export default function App() {
       setRawResumeOverride(text)
       setAiTailored(null)
       setUploadStatus(`Loaded "${file.name}" (${text.split(/\s+/).filter(Boolean).length} words)`)
+      trackAnalyticsEvent('resume_uploaded', { file_type: file.name.split('.').pop() || 'unknown' })
     } catch (err) {
       setUploadStatus('')
       setErrorBanner(err instanceof Error ? err.message : 'Failed to read resume file.')
@@ -209,6 +210,7 @@ export default function App() {
     try {
       const result = await generateAiTailoredOutput(aiConfig, profile, role, company, jdText, audit)
       setAiTailored(result)
+      trackAnalyticsEvent('ai_boost_used', { provider: aiConfig.provider })
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : 'AI boost request failed.')
     } finally {
@@ -272,6 +274,7 @@ export default function App() {
       return [newApp, ...prev]
     })
     setSavedNotice(true)
+    trackAnalyticsEvent('job_saved', { ats_score: audit.score })
     setTimeout(() => setSavedNotice(false), 2000)
   }
 
@@ -326,7 +329,10 @@ export default function App() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setActiveTab(tab.id)}
+                  onClick={() => {
+                    setActiveTab(tab.id)
+                    trackAnalyticsEvent('tab_view', { tab: tab.id })
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                     activeTab === tab.id
                       ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/40'
